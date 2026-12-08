@@ -628,6 +628,15 @@ describe("compileSchema : validate", () => {
             assert.deepEqual(errors.length, 0);
         });
 
+        it("should be invalid if a value in exponent notation has more decimals than 'multipleOf'", () => {
+            const { errors } = compileSchema({
+                type: "number",
+                multipleOf: 1e-8
+            }).validate(1.5e-8);
+            assert.deepEqual(errors.length, 1);
+            assert.deepEqual(errors[0].code, "multiple-of-error");
+        });
+
         it("should be valid if 'multipleOf' is not a number", () => {
             const { errors } = compileSchema({
                 type: "number",
