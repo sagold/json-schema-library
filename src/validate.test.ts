@@ -956,6 +956,28 @@ describe("compileSchema.validate : format", () => {
         });
     });
 
+    describe("duration", () => {
+        const schema = compileSchema({ type: "string", format: "duration" });
+
+        it("should validate RFC 3339 durations", () => {
+            for (const value of ["P2W", "P4DT12H30M5S", "P1Y2M", "PT1M2S", "P0D", "PT0S"]) {
+                assert.deepEqual(schema.validate(value).errors, [], value);
+            }
+        });
+
+        it("should reject weeks combined with other units", () => {
+            for (const value of ["P1W2D", "P1Y2W", "P1M2W", "P1WT1H", "P0Y1W"]) {
+                assert.equal(schema.validate(value).errors.length, 1, value);
+            }
+        });
+
+        it("should reject skipped intermediate units and empty durations", () => {
+            for (const value of ["P1Y2D", "PT1H2S", "P", "PT", "P1YT"]) {
+                assert.equal(schema.validate(value).errors.length, 1, value);
+            }
+        });
+    });
+
     describe("url", () => {
         it("should validate format url", () => {
             const { errors } = compileSchema({
