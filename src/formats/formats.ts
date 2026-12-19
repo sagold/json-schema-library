@@ -13,7 +13,9 @@ const matchTime =
 const DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const isValidJsonPointer = /^(?:\/(?:[^~/]|~0|~1)*)*$/;
 const isValidRelativeJsonPointer = /^(?:0|[1-9][0-9]*)(?:#|(?:\/(?:[^~/]|~0|~1)*)*)$/;
-const isValidDurationString = /^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/;
+// RFC 3339 Appendix A: duration = "P" (dur-date / dur-time / dur-week)
+const isValidDurationString =
+    /^P(?:\d+W|T(?:\d+H(?:\d+M(?:\d+S)?)?|\d+M(?:\d+S)?|\d+S)|(?:\d+Y(?:\d+M(?:\d+D)?)?|\d+M(?:\d+D)?|\d+D)(?:T(?:\d+H(?:\d+M(?:\d+S)?)?|\d+M(?:\d+S)?|\d+S))?)$/;
 
 // Default Json-Schema formats: date-time, email, hostname, ipv4, ipv6, uri, uriref
 export const formats: Record<string, (options: JsonSchemaValidatorParams) => ValidationReturnType> = {
@@ -61,10 +63,7 @@ export const formats: Record<string, (options: JsonSchemaValidatorParams) => Val
             return undefined;
         }
 
-        // weeks cannot be combined with other units
-        const isInvalidDurationString = /(\d+M)(\d+W)|(\d+Y)(\d+W)/;
-
-        if (!isValidDurationString.test(data as string) || isInvalidDurationString.test(data as string)) {
+        if (!isValidDurationString.test(data as string)) {
             return node.createError("format-duration-error", {
                 value: data,
                 pointer,
