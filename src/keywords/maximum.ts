@@ -3,7 +3,7 @@ import { isNumber, SchemaNode } from "../types";
 
 const KEYWORD = "maximum";
 
-export const maximumKeyword: Keyword = {
+export const maximumKeyword: Keyword<"maximum"> = {
     id: KEYWORD,
     keyword: KEYWORD,
     parse: parseMaximum,
@@ -27,14 +27,14 @@ function parseMaximum(node: SchemaNode) {
     node[KEYWORD] = max;
 }
 
-function validateMaximum({ node, data, pointer }: JsonSchemaValidatorParams) {
+function validateMaximum({ node, data, pointer }: JsonSchemaValidatorParams<"maximum">) {
     if (!isNumber(data)) {
         return undefined;
     }
 
     const max = node[KEYWORD];
     const { schema } = node;
-    if (max && max < data) {
+    if (max < data) {
         return node.createError("maximum-error", {
             maximum: max,
             length: data,
@@ -43,7 +43,7 @@ function validateMaximum({ node, data, pointer }: JsonSchemaValidatorParams) {
             schema
         });
     }
-    if (max && schema.exclusiveMaximum === true && max === data) {
+    if (schema.exclusiveMaximum === true && max === data) {
         return node.createError("maximum-error", {
             maximum: max,
             length: data,
