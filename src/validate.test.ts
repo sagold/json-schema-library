@@ -560,6 +560,14 @@ describe("compileSchema : validate", () => {
             assert.deepEqual(errors[0].code, "maximum-error");
         });
 
+        it("should validate against a maximum of zero", () => {
+            const node = compileSchema({ maximum: 0 });
+            assert.deepEqual(node.validate(0).errors, []);
+            const { errors } = node.validate(1);
+            assert.deepEqual(errors.length, 1);
+            assert.deepEqual(errors[0].code, "maximum-error");
+        });
+
         it("should return MaximumError if number same and exclusiveMaximum is set", () => {
             const { errors } = compileSchema({
                 type: "number",
